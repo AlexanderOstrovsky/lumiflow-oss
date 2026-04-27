@@ -1,0 +1,17 @@
+{
+    "folders": [
+        {
+            "name": "lumiflow-oss",
+            "path": "."
+        },
+        {
+            "name": "inference",
+            "path": "inference"
+        }
+    ],
+    "settings": {
+        "files.exclude": {
+            "inference": true
+        }
+    }
+}
