@@ -1,0 +1,9 @@
+{
+    "python.defaultInterpreterPath": "/workspaces/lumiflow-oss/inference/.venv/bin/python3",
+    "python.terminal.activateEnvironment": false,
+    "python.testing.pytestArgs": [
+        "/workspaces/lumiflow-oss/inference"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+}

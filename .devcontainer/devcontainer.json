@@ -7,7 +7,6 @@
 		// }
 	},
 	"runArgs": [
-		"--env-file", ".env",
 		"--name", "lumiflow-oss-${devcontainerId}"
 	],
 	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
@@ -16,7 +15,7 @@
 		// 4000, // backend
 		// 4004, // job service
 		// 4002, // database
-		// 8000  // eval service
+		8000  // eval service
 	],
 	"postCreateCommand": "./.devcontainer/setup.sh",
 	"customizations": {

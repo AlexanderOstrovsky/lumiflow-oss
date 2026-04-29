@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Eval-service",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python3",
+            "module": "uvicorn",
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "lumiflow_eval_service.main:app",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8000",
+                "--reload",
+                "--reload-dir",
+                "${workspaceFolder}"
+            ],
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}",
+                "DEV": "1"
+            },
+            "justMyCode": true,
+        }
+    ]
+}

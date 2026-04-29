@@ -46,4 +46,20 @@ sudo apt-get install -y git-lfs openjdk-17-jdk-headless python3.11 python3-pip p
 pipx install uv
 source /usr/local/share/nvm/nvm.sh
 
+log_info "Installing AWS CLI..."
+tmpdir=$(mktemp -d)
+curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "$tmpdir/awscliv2.zip"
+unzip "$tmpdir/awscliv2.zip" -d "$tmpdir"
+sudo "$tmpdir/aws/install" --update
+rm -rf "$tmpdir"
+echo "AWS CLI installed. You may configure it with 'aws configure'."
+
+log_info "Setting up inference..."
+cd inference
+uv sync --all-packages
+uv run pre-commit install
+cd $OLDPWD
+echo "Inference setup completed. You may run it with 'uv run eval_service' inside the inference directory."
+
+
 log_success "Setup script completed."
