@@ -6,7 +6,7 @@ This directory contains code for running inference on the models. It includes th
 
 First make sure `uv` (Universal Virtualenv) is installed.
 
-Then, to install the dependencies for the Lumiflow project, run:
+Then, from this directory, install the dependencies for the Lumiflow inference workspace:
 
 ```sh
 uv sync --all-packages
@@ -29,6 +29,13 @@ uv run eval_service
 ```
 
 To run it with development settings, set the environment variable `DEV` to `1`.
+
+You can also run the service in Docker:
+
+```sh
+docker build -f packages/lumiflow-eval-service/Dockerfile -t lumiflow-eval-service .
+docker run --rm -p 8000:8000 lumiflow-eval-service
+```
 
 In another shell, you can run the evaluation recipe with:
 
