@@ -5,12 +5,17 @@
             "path": "."
         },
         {
+            "name": "backend",
+            "path": "backend"
+        },
+        {
             "name": "inference",
             "path": "inference"
         }
     ],
     "settings": {
         "files.exclude": {
+            "backend": true,
             "inference": true
         }
     }

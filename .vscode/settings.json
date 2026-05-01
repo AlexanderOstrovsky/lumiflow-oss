@@ -1,9 +1,19 @@
 {
-    "python.defaultInterpreterPath": "/workspaces/lumiflow-oss/inference/.venv/bin/python3",
+    "python.defaultInterpreterPath": "${workspaceFolder:inference}/.venv/bin/python3",
     "python.terminal.activateEnvironment": false,
     "python.testing.pytestArgs": [
-        "/workspaces/lumiflow-oss/inference"
+        "${workspaceFolder:inference}"
     ],
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
+    "eslint.enable": false,
+    "terminal.integrated.defaultProfile.osx": "zsh",
+    "terminal.integrated.profiles.osx": {
+        "zsh": {
+            "path": "zsh",
+            "args": [
+                "-l"
+            ]
+        }
+    }
 }

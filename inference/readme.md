@@ -17,8 +17,12 @@ uv sync --all-packages
 To set up git hooks, run:
 
 ```sh
-uv run pre-commit install
+bash scripts/install-git-hooks.sh
 ```
+
+In the full repository, this installs the shared root pre-commit hook, which
+runs the inference hook suite and any other checked-out project hook suites. In
+an inference-only checkout, it installs only the inference hook.
 
 ## Running the Evaluation Service
 

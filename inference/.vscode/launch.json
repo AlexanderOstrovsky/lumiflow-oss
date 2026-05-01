@@ -5,9 +5,9 @@
             "name": "Eval-service",
             "type": "debugpy",
             "request": "launch",
-            "python": "${workspaceFolder}/.venv/bin/python3",
+            "python": "${workspaceFolder:inference}/.venv/bin/python3",
             "module": "uvicorn",
-            "envFile": "${workspaceFolder}/.env",
+            "envFile": "${workspaceFolder:inference}/.env",
             "args": [
                 "lumiflow_eval_service.main:app",
                 "--host",
@@ -16,13 +16,13 @@
                 "8000",
                 "--reload",
                 "--reload-dir",
-                "${workspaceFolder}"
+                "${workspaceFolder:inference}"
             ],
             "env": {
-                "PYTHONPATH": "${workspaceFolder}",
+                "PYTHONPATH": "${workspaceFolder:inference}",
                 "DEV": "1"
             },
-            "justMyCode": true,
+            "justMyCode": true
         }
     ]
 }

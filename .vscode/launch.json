@@ -4,9 +4,10 @@
         {
             "name": "All",
             "configurations": [
+                "Backend",
                 "Eval-service"
             ]
         }
     ],
-    "configurations": [],
+    "configurations": []
 }
