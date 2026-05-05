@@ -13,7 +13,7 @@
 	"forwardPorts": [
 		// 3000, // frontend
 		4000, // backend
-		// 4004, // job service
+		4004, // job service
 		5432, // database
 		8000  // eval service
 	],

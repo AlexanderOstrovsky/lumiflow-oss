@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+SCRIPT_PATH="$(realpath "$0")"
+ROOT_INSTALLER="$REPO_ROOT/scripts/install-git-hooks.sh"
+
+if [ -f "$ROOT_INSTALLER" ] && [ "$(realpath "$ROOT_INSTALLER")" != "$SCRIPT_PATH" ]; then
+  exec bash "$ROOT_INSTALLER"
+fi
+
 HOOK_PATH="$(git rev-parse --git-path hooks/pre-commit 2>/dev/null || true)"
 
 if [ -z "$HOOK_PATH" ]; then
@@ -16,10 +24,6 @@ set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
-
-if [ -f "scripts/pre-commit.sh" ]; then
-  exec bash scripts/pre-commit.sh "$@"
-fi
 
 if [ -f "backend/package.json" ]; then
   exec npm --prefix backend run pre-commit -- "$@"

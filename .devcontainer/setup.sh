@@ -8,6 +8,7 @@ PGPORT=5432
 PGUSER=ai
 PGPASSWORD=human
 PGDATABASE=lumiflowdb
+PGADMIN_DATABASE=postgres
 
 COLOR_INFO="\033[1;34m"
 COLOR_WARN="\033[1;33m"
@@ -24,6 +25,23 @@ log_warn() {
 
 log_success() {
   echo -e "${COLOR_SUCCESS}$1${COLOR_RESET}"
+}
+
+wait_for_postgres() {
+  until PGPASSWORD="$PGPASSWORD" psql --host=$PGHOST --port=$PGPORT --username=$PGUSER --dbname=$PGADMIN_DATABASE -c '\q'; do
+    >&2 log_warn "Postgres is unavailable - sleeping"
+    sleep 1
+  done
+}
+
+ensure_database_exists() {
+  local exists
+  exists=$(PGPASSWORD="$PGPASSWORD" psql --host=$PGHOST --port=$PGPORT --username=$PGUSER --dbname=$PGADMIN_DATABASE --tuples-only --no-align --command="SELECT 1 FROM pg_database WHERE datname = '$PGDATABASE';")
+
+  if [ "$exists" != "1" ]; then
+    log_info "Creating database $PGDATABASE ..."
+    PGPASSWORD="$PGPASSWORD" createdb --host=$PGHOST --port=$PGPORT --username=$PGUSER $PGDATABASE
+  fi
 }
 
 log_info "Starting setup script..."
@@ -61,23 +79,44 @@ sudo "$tmpdir/aws/install" --update
 rm -rf "$tmpdir"
 echo "AWS CLI installed. You may configure it with 'aws configure'."
 
+DATABASE_STARTED=false
+
 if [ -d "$REPO_ROOT/backend" ]; then
   log_info "Setting up backend ..."
   cd "$REPO_ROOT/backend"
   nvm install
   npm install
   npm run build
-  npm run dev:services
-  # Wait for Postgres to be ready
-  until PGPASSWORD="human" psql --host=$PGHOST --port=$PGPORT  --username=$PGUSER $PGDATABASE -c '\q'; do
-    >&2 log_warn "Postgres is unavailable - sleeping"
-    sleep 1
-  done
+  if [ "$DATABASE_STARTED" != true ]; then
+    npm run dev:services
+    DATABASE_STARTED=true
+  fi
+  wait_for_postgres
+  ensure_database_exists
   npm run db:migrate
   cd "$REPO_ROOT"
   echo "Backend setup completed. You may run it with 'npm run dev' inside the backend directory."
 else
   log_warn "Skipping backend setup because backend/ is not checked out."
+fi
+
+if [ -d "$REPO_ROOT/job-service" ]; then
+  log_info "Setting up job service ..."
+  cd "$REPO_ROOT/job-service"
+  nvm install
+  npm install
+  npm run build
+  if [ "$DATABASE_STARTED" != true ]; then
+    npm run dev:docker
+    DATABASE_STARTED=true
+  fi
+  wait_for_postgres
+  ensure_database_exists
+  npm run db:migrate
+  cd "$REPO_ROOT"
+  echo "Job service setup completed. You may run it with 'npm run dev' inside the job-service directory."
+else
+  log_warn "Skipping job service setup because job-service/ is not checked out."
 fi
 
 if [ -d "$REPO_ROOT/inference" ]; then
@@ -91,9 +130,8 @@ else
   log_warn "Skipping inference setup because inference/ is not checked out."
 fi
 
-if [ -f "$REPO_ROOT/backend/scripts/install-git-hooks.sh" ]; then
-  bash "$REPO_ROOT/backend/scripts/install-git-hooks.sh"
+if [ -f "$REPO_ROOT/scripts/install-git-hooks.sh" ]; then
+  bash "$REPO_ROOT/scripts/install-git-hooks.sh"
 fi
-
 
 log_success "Setup script completed."

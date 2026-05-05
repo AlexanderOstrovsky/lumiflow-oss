@@ -2,27 +2,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+SCRIPT_PATH="$(realpath "$0")"
+ROOT_INSTALLER="$REPO_ROOT/scripts/install-git-hooks.sh"
 
-if [ -f "$REPO_ROOT/scripts/pre-commit.sh" ]; then
-  if [ -f "$REPO_ROOT/backend/scripts/install-git-hooks.sh" ]; then
-    bash "$REPO_ROOT/backend/scripts/install-git-hooks.sh"
-    exit 0
-  fi
-
-  HOOK_PATH="$(git rev-parse --git-path hooks/pre-commit)"
-  mkdir -p "$(dirname "$HOOK_PATH")"
-  cat > "$HOOK_PATH" <<'HOOK'
-#!/usr/bin/env bash
-set -euo pipefail
-
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-cd "$REPO_ROOT"
-
-exec bash scripts/pre-commit.sh "$@"
-HOOK
-  chmod +x "$HOOK_PATH"
-  echo "Installed pre-commit hook at $HOOK_PATH"
-  exit 0
+if [ -f "$ROOT_INSTALLER" ] && [ "$(realpath "$ROOT_INSTALLER")" != "$SCRIPT_PATH" ]; then
+  exec bash "$ROOT_INSTALLER"
 fi
 
 cd "$REPO_ROOT"

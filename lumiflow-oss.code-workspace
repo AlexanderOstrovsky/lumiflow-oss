@@ -9,6 +9,10 @@
             "path": "backend"
         },
         {
+            "name": "job-service",
+            "path": "job-service"
+        },
+        {
             "name": "inference",
             "path": "inference"
         }
@@ -16,6 +20,7 @@
     "settings": {
         "files.exclude": {
             "backend": true,
+            "job-service": true,
             "inference": true
         }
     }

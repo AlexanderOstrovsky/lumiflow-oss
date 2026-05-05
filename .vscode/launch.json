@@ -5,6 +5,7 @@
             "name": "All",
             "configurations": [
                 "Backend",
+                "Job-service",
                 "Eval-service"
             ]
         }
