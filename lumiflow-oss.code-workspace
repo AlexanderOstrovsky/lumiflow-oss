@@ -5,6 +5,10 @@
             "path": "."
         },
         {
+            "name": "frontend",
+            "path": "frontend"
+        },
+        {
             "name": "backend",
             "path": "backend"
         },
@@ -18,7 +22,9 @@
         }
     ],
     "settings": {
+        "vitest.configSearchPatternInclude": "{vite,vitest}.config*.{ts,js,mjs,cjs,cts,mts}",
         "files.exclude": {
+            "frontend": true,
             "backend": true,
             "job-service": true,
             "inference": true

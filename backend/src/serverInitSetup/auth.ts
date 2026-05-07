@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { splitSetCookieHeader } from "better-auth/cookies";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
-import type { Express, Request as ExpressRequest, Response } from "express";
+import express, { type Express, type Request as ExpressRequest, type Response } from "express";
 import helmet from "helmet";
 import type pg from "pg";
 
@@ -53,10 +53,81 @@ function copySetCookieHeaders(headers: Headers, response: Response) {
   }
 }
 
+function passwordLoginConfig() {
+  const email = CONFIG.AUTH_DEV_EMAIL.trim().toLowerCase();
+  const password = CONFIG.AUTH_DEV_PASSWORD;
+
+  return {
+    enabled: CONFIG.IS_DEV && email.length > 0 && password.length > 0,
+    email,
+    password,
+  };
+}
+
+async function callAuthEndpoint({
+  request,
+  authProvider,
+  path,
+  body,
+}: {
+  request: ExpressRequest;
+  authProvider: ReturnType<typeof createBetterAuth>;
+  path: string;
+  body: Record<string, unknown>;
+}) {
+  const headers = fromNodeHeaders(request.headers);
+  headers.set("content-type", "application/json");
+  headers.delete("content-length");
+
+  return await authProvider.handler(
+    new globalThis.Request(backendURLForRequest(request, `/api/auth${path}`), {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+async function ensurePasswordLoginUser({
+  request,
+  authProvider,
+  pgPool,
+  email,
+  password,
+}: {
+  request: ExpressRequest;
+  authProvider: ReturnType<typeof createBetterAuth>;
+  pgPool: pg.Pool;
+  email: string;
+  password: string;
+}) {
+  const existingUser = await pgPool.query("SELECT 1 FROM auth_users WHERE email = $1 LIMIT 1", [email]);
+
+  if (existingUser.rowCount === 0) {
+    const signUpResponse = await callAuthEndpoint({
+      request,
+      authProvider,
+      path: "/sign-up/email",
+      body: {
+        name: "Lumiflow Dev User",
+        email,
+        password,
+      },
+    });
+
+    if (!signUpResponse.ok && signUpResponse.status !== 422) {
+      throw new Error(`Unable to create login user: ${signUpResponse.status}`);
+    }
+  }
+
+  await pgPool.query('UPDATE auth_users SET "emailVerified" = true WHERE email = $1', [email]);
+}
+
 export function createBetterAuth(pgPool: pg.Pool) {
   const authCookieDomain = CONFIG.AUTH_COOKIE_DOMAIN.trim();
   const canUseCrossDomainCookies =
     authCookieDomain.length > 0 && authCookieDomain !== "localhost" && authCookieDomain.includes(".");
+  const passwordLogin = passwordLoginConfig();
 
   return betterAuth({
     secret: CONFIG.AUTH_SECRET,
@@ -64,7 +135,8 @@ export function createBetterAuth(pgPool: pg.Pool) {
     basePath: "/api/auth",
     database: pgPool,
     emailAndPassword: {
-      enabled: false,
+      enabled: passwordLogin.enabled,
+      minPasswordLength: 8,
     },
     socialProviders: {
       google: {
@@ -104,7 +176,7 @@ export function createBetterAuth(pgPool: pg.Pool) {
   });
 }
 
-export function installAuth(app: Express, authProvider: ReturnType<typeof createBetterAuth>) {
+export function installAuth(app: Express, authProvider: ReturnType<typeof createBetterAuth>, pgPool: pg.Pool) {
   // Security
   app.use(
     helmet(
@@ -129,6 +201,54 @@ export function installAuth(app: Express, authProvider: ReturnType<typeof create
   const authHandler = toNodeHandler(authProvider);
   app.all("/api/auth", authHandler);
   app.all("/api/auth/*", authHandler);
+
+  app.post("/login", express.json(), express.urlencoded({ extended: false }), async (request, response, next) => {
+    try {
+      const passwordLogin = passwordLoginConfig();
+      if (!passwordLogin.enabled) {
+        response.status(404).json({ error: "Login is not configured." });
+        return;
+      }
+
+      const email = typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
+      const password = typeof request.body?.password === "string" ? request.body.password : "";
+
+      if (email !== passwordLogin.email || password !== passwordLogin.password) {
+        response.status(401).json({ error: "Invalid email or password." });
+        return;
+      }
+
+      await ensurePasswordLoginUser({
+        request,
+        authProvider,
+        pgPool,
+        email: passwordLogin.email,
+        password: passwordLogin.password,
+      });
+
+      const authResponse = await callAuthEndpoint({
+        request,
+        authProvider,
+        path: "/sign-in/email",
+        body: {
+          email: passwordLogin.email,
+          password: passwordLogin.password,
+          callbackURL: frontendURLForRequest(request, getSafeRedirectPath(request.query.path)),
+        },
+      });
+
+      copySetCookieHeaders(authResponse.headers, response);
+
+      if (!authResponse.ok) {
+        response.status(authResponse.status).json({ error: "Unable to complete login." });
+        return;
+      }
+
+      response.status(204).end();
+    } catch (error) {
+      next(error);
+    }
+  });
 
   app.get("/login", async (request, response, next) => {
     try {

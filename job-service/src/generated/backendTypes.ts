@@ -401,6 +401,7 @@ export type DisplayName = {
   few?: string | undefined;
   many?: string | undefined;
   other: string;
+  evaluate?: string | undefined;
 };
 
 export type EvaluateRecipeStep = {
@@ -425,6 +426,7 @@ export type EvaluationModelConfiguration = {
   displayName: string;
   description: string;
   provider: string;
+  costMultiplier: string;
   defaultParameters?: EvaluationModelParameters | undefined;
 };
 
@@ -729,6 +731,7 @@ export const PluralityClass = {
   few: "few",
   many: "many",
   other: "other",
+  evaluate: "evaluate",
 } as const;
 export type PluralityClass = typeof PluralityClass[keyof typeof PluralityClass];
 

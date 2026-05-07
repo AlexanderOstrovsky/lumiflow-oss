@@ -75,4 +75,19 @@ describe("Authentication Routes", () => {
       });
     });
   });
+
+  describe("POST /login", () => {
+    it("is disabled when dev credentials are not configured", async () => {
+      await fakePersistence(async (pgPool) => {
+        const app = createApp({
+          authorization: new ProductionAuthorizationManager(deriveFakeUserSessionFromSessionCookie),
+          pgPool,
+          logger,
+          managers: {} as Managers,
+        });
+
+        await supertest(app).post("/login").send({ email: "dev@example.com", password: "secret" }).expect(404);
+      });
+    });
+  });
 });

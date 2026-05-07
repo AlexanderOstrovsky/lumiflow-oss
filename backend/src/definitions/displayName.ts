@@ -6,7 +6,9 @@ installAPIExtensions();
 
 // MARK: - Plurality Class
 
-export const PluralityClassScheme = z.enum(["zero", "one", "two", "few", "many", "other"]).api("PluralityClass");
+export const PluralityClassScheme = z
+  .enum(["zero", "one", "two", "few", "many", "other", "evaluate"])
+  .api("PluralityClass");
 
 // MARK: - Display Name
 
@@ -18,5 +20,6 @@ export const DisplayNameSchema = z
     few: z.string().optional(),
     many: z.string().optional(),
     other: z.string(),
+    evaluate: z.string().optional(),
   })
   .api("DisplayName");

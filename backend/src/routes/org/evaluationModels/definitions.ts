@@ -22,6 +22,7 @@ export const EvaluationModelConfigurationSchema = z
     displayName: z.string(),
     description: z.string(),
     provider: z.string(),
+    costMultiplier: z.string(),
     defaultParameters: EvaluationModelParametersSchema.optional(),
   })
   .api("EvaluationModelConfiguration");

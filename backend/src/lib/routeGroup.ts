@@ -293,10 +293,18 @@ async function handleRequest({
     }
   } catch (error) {
     /// Catch any errors
-    logger.error(
-      { route: `/${path}`, httpRequest: logHTTPRequest(httpRequest), error },
-      "Error responding to request.",
-    );
+    if (error instanceof AuthenticationError || error instanceof AuthorizationError) {
+      logger.warn(
+        { route: `/${path}`, httpRequest: logHTTPRequest(httpRequest), error },
+        "Request failed authorization checks.",
+      );
+    } else {
+      logger.error(
+        { route: `/${path}`, httpRequest: logHTTPRequest(httpRequest), error },
+        "Error responding to request.",
+      );
+    }
+
     if (error instanceof RedirectError) {
       httpResponse.redirect(error.status, error.message);
     } else if (error instanceof HTTPError) {

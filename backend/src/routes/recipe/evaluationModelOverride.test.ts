@@ -16,6 +16,7 @@ const testModelConfiguration: EvaluationModelConfiguration = {
   displayName: "GPT-5 mini",
   description: "Fast and cost-efficient default model.",
   provider: "OpenAI",
+  costMultiplier: "$$$",
   defaultParameters: {
     maxNewTokens: 2048,
   },
@@ -27,8 +28,8 @@ describe("resolveEvaluationModelOverride", () => {
   });
 
   it("resolves a known model override from the registry", () => {
-    const model = resolveEvaluationModelOverride({ requestedEvaluationModelID: "gpt-5-mini" });
-    expect(model?.id).toEqual("gpt-5-mini");
+    const model = resolveEvaluationModelOverride({ requestedEvaluationModelID: "nova-micro" });
+    expect(model?.id).toEqual("nova-micro");
   });
 
   it("resolves llama model override with default parameters from the registry", () => {

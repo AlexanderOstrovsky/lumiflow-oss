@@ -21,6 +21,8 @@ const BASE_DEFAULTS: Record<string, string> = {
 const DEV_DEFAULTS: Record<string, string> = {
   AUTH_SECRET: "development-auth-secret-that-should-be-overridden",
   AUTH_COOKIE_DOMAIN: "localhost",
+  AUTH_DEV_EMAIL: "dev@lumiflow.ai",
+  AUTH_DEV_PASSWORD: "lumiflow",
   GOOGLE_CLIENT_ID: "local-google-client-id",
   GOOGLE_CLIENT_SECRET: "local-google-client-secret",
   BACKEND_LISTEN_PORT: "4000",
@@ -46,6 +48,12 @@ function loadEnv(store: Record<string, string> | undefined | null, key: string) 
   }
 
   return value;
+}
+
+function loadOptionalEnv(store: Record<string, string> | undefined | null, key: string) {
+  return (
+    store?.[key] ?? process.env[key] ?? (isDev || isTest ? DEV_DEFAULTS[key] : undefined) ?? BASE_DEFAULTS[key] ?? ""
+  );
 }
 
 const getRealConfig = () => {
@@ -79,6 +87,8 @@ const getRealConfig = () => {
   return {
     AUTH_SECRET: loadEnv(vars, "AUTH_SECRET"),
     AUTH_COOKIE_DOMAIN: loadEnv(vars, "AUTH_COOKIE_DOMAIN"),
+    AUTH_DEV_EMAIL: loadOptionalEnv(vars, "AUTH_DEV_EMAIL"),
+    AUTH_DEV_PASSWORD: loadOptionalEnv(vars, "AUTH_DEV_PASSWORD"),
     GOOGLE_CLIENT_ID: loadEnv(vars, "GOOGLE_CLIENT_ID"),
     GOOGLE_CLIENT_SECRET: loadEnv(vars, "GOOGLE_CLIENT_SECRET"),
     APP_ENV: loadEnv(vars, "APP_ENV"),

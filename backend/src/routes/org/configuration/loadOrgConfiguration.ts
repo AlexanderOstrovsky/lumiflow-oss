@@ -43,7 +43,8 @@ export const generalConfiguration: OrgConfigurationResponse = {
       pattern: [{ kind: "dataset" }, { kind: "artifact" }, { id: "input" }],
       displayName: {
         one: "Input",
-        other: "Inputs",
+        other: "Input",
+        evaluate: "Evaluate Input?",
       },
     },
     {
@@ -51,6 +52,7 @@ export const generalConfiguration: OrgConfigurationResponse = {
       displayName: {
         one: "Expected",
         other: "Expected",
+        evaluate: "Evaluate Expected?",
       },
     },
   ],

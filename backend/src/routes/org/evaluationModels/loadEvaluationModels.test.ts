@@ -27,8 +27,8 @@ describe("Load Evaluation Models Route", () => {
       expect(response.body.evaluationModels).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            id: "gpt-5-mini",
-            provider: "OpenAI",
+            id: "nova-micro",
+            provider: "Amazon",
           }),
         ]),
       );
@@ -51,7 +51,7 @@ describe("Load Evaluation Models Route", () => {
       expect(response.body.evaluationModels).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            id: "gpt-5-mini",
+            id: "nova-micro",
           }),
         ]),
       );

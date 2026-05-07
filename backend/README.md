@@ -47,6 +47,11 @@ need:
 cp .env.example .env
 ```
 
+For local development without Google OAuth, use the default demo credentials:
+`dev@lumiflow.ai` and `lumiflow`. These defaults are available only when
+`NODE_ENV` is `development`. Override `AUTH_DEV_EMAIL` or `AUTH_DEV_PASSWORD`
+if you want to use different local development credentials.
+
 ## Tests
 
 To run the tests, use the following command:

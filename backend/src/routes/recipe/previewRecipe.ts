@@ -195,7 +195,7 @@ previewRecipe.put(
           template: "Does __ARTIFACT__ contain the letter 'a'?",
         },
         model: overrideModelForEvaluationService ?? {
-          name: "chatDimi-3",
+          name: "mock-chat-model",
         },
         metric: {
           name: "Letter A present Recipe",

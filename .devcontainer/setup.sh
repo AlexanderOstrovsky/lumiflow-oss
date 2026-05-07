@@ -119,6 +119,17 @@ else
   log_warn "Skipping job service setup because job-service/ is not checked out."
 fi
 
+if [ -d "$REPO_ROOT/frontend" ]; then
+  log_info "Setting up frontend ..."
+  cd "$REPO_ROOT/frontend"
+  nvm install
+  npm install
+  cd "$REPO_ROOT"
+  echo "Frontend setup completed. You may run it with 'npm run dev' inside the frontend directory."
+else
+  log_warn "Skipping frontend setup because frontend/ is not checked out."
+fi
+
 if [ -d "$REPO_ROOT/inference" ]; then
   log_info "Setting up inference..."
   cd "$REPO_ROOT/inference"

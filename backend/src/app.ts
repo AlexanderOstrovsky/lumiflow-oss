@@ -38,7 +38,7 @@ export function createApp({
     }),
   );
 
-  installAuth(app, authProvider);
+  installAuth(app, authProvider, pgPool);
 
   // Set up routes
   app.get("/", (_req: Request, res: Response) => {
