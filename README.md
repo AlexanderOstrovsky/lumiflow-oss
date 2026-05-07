@@ -31,7 +31,7 @@ Each service has its own README with deeper setup and development notes. This ro
 
 The easiest way to run Lumiflow locally is with the VS Code dev container.
 
-1. Open this repository in VS Code.
+1. Open [`lumiflow-oss.code-workspace`](./lumiflow-oss.code-workspace) in VS Code.
 2. Reopen it in the dev container when prompted, or run **Dev Containers: Reopen in Container** from the command palette.
 3. Wait for the dev container setup to finish. It installs dependencies, starts PostgreSQL, and runs migrations.
 4. Run the **All** debug target in VS Code.
@@ -43,6 +43,8 @@ In development, you can sign in with:
 Email: dev@lumiflow.ai
 Password: lumiflow
 ```
+
+These credentials are only active when `NODE_ENV=development`.
 
 After signing in, create an organization and start exploring the app.
 
@@ -75,6 +77,9 @@ By default, the inference service exposes a fake model for local testing. To use
 ## Docker Compose
 
 The root [`compose.yaml`](./compose.yaml) describes the production-style container stack:
+
+Before deploying outside of localhost, replace the local database credentials in [`compose.yaml`](./compose.yaml),
+including `POSTGRES_PASSWORD` and the matching `DB_CREDENTIALS` values.
 
 ```sh
 docker compose up --build

@@ -1,5 +1,8 @@
 name: lumiflow
 
+# WARNING: This compose file includes local-only demo credentials.
+# Before deploying outside localhost, replace POSTGRES_PASSWORD and the
+# matching DB_CREDENTIALS values in the backend and job-service services.
 services:
   database:
     image: postgres:16-alpine
