@@ -15,6 +15,7 @@ const BASE_DEFAULTS: Record<string, string> = {
   BACKEND_LISTEN_PORT: "4000",
   BACKEND_REQUEST_BODY_LIMIT: "10mb",
   DB_DATABASE_NAME: "lumiflowdb",
+  FAKE_EVAL_SERVICE: "0",
 };
 
 /** These will be used if no value is provided, but only in development or test environments */
@@ -34,14 +35,28 @@ const DEV_DEFAULTS: Record<string, string> = {
   DB_DATABASE_NAME: "lumiflowdb",
   DB_HOST: "localhost",
 
-  EVAL_HOST: "", // Set EVAL_HOST=http://localhost:8000 in your .env if you'd like to test against a live eval service.
+  EVAL_HOST: "http://localhost:8000",
 
   JOB_HOST: "http://localhost:4004",
 };
 
-function loadEnv(store: Record<string, string> | undefined | null, key: string) {
-  const value =
-    store?.[key] ?? process.env[key] ?? (isDev || isTest ? DEV_DEFAULTS[key] : undefined) ?? BASE_DEFAULTS[key];
+function resolveEnvValue(
+  store: Record<string, string> | undefined | null,
+  key: string,
+  options: { treatEmptyAsUnset?: boolean } = {},
+) {
+  const storeValue = options.treatEmptyAsUnset && store?.[key] === "" ? undefined : store?.[key];
+  const processValue = options.treatEmptyAsUnset && process.env[key] === "" ? undefined : process.env[key];
+
+  return storeValue ?? processValue ?? (isDev || isTest ? DEV_DEFAULTS[key] : undefined) ?? BASE_DEFAULTS[key];
+}
+
+function loadEnv(
+  store: Record<string, string> | undefined | null,
+  key: string,
+  options?: { treatEmptyAsUnset?: boolean },
+) {
+  const value = resolveEnvValue(store, key, options);
 
   if (value === undefined) {
     throw new Error(`Missing value for ${key} ${process.env.NODE_ENV}`);
@@ -51,9 +66,7 @@ function loadEnv(store: Record<string, string> | undefined | null, key: string) 
 }
 
 function loadOptionalEnv(store: Record<string, string> | undefined | null, key: string) {
-  return (
-    store?.[key] ?? process.env[key] ?? (isDev || isTest ? DEV_DEFAULTS[key] : undefined) ?? BASE_DEFAULTS[key] ?? ""
-  );
+  return resolveEnvValue(store, key) ?? "";
 }
 
 const getRealConfig = () => {
@@ -71,6 +84,14 @@ const getRealConfig = () => {
 
   const frontendHosts = loadEnv(vars, "FRONTEND_PUBLIC_URL_AND_PORT").split(",");
   const backendHosts = loadEnv(vars, "BACKEND_PUBLIC_URL_AND_PORT").split(",");
+  const fakeEvalService = loadEnv(vars, "FAKE_EVAL_SERVICE", { treatEmptyAsUnset: true });
+
+  if (fakeEvalService !== "0" && fakeEvalService !== "1") {
+    throw new Error("Invalid value for FAKE_EVAL_SERVICE: Must be 0 or 1.");
+  }
+  if (isProd && fakeEvalService === "1") {
+    throw new Error("FAKE_EVAL_SERVICE cannot be enabled in production.");
+  }
 
   for (const frontendHost of frontendHosts) {
     new URL(frontendHost);
@@ -102,7 +123,8 @@ const getRealConfig = () => {
     DB_CREDENTIALS: parseDBCredentials(loadEnv(vars, "DB_CREDENTIALS")),
     DB_HOST: loadEnv(vars, "DB_HOST"),
     DB_DATABASE_NAME: loadEnv(vars, "DB_DATABASE_NAME"),
-    EVAL_HOST: loadEnv(vars, "EVAL_HOST"),
+    EVAL_HOST: loadEnv(vars, "EVAL_HOST", { treatEmptyAsUnset: true }),
+    FAKE_EVAL_SERVICE: fakeEvalService === "1",
     JOB_HOST: loadEnv(vars, "JOB_HOST"),
     IS_PROD: isProd,
     IS_DEV: isDev,

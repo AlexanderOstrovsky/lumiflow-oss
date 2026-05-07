@@ -52,6 +52,9 @@ For local development without Google OAuth, use the default demo credentials:
 `NODE_ENV` is `development`. Override `AUTH_DEV_EMAIL` or `AUTH_DEV_PASSWORD`
 if you want to use different local development credentials.
 
+Metric creation previews call the eval service at `EVAL_HOST` (`http://localhost:8000` by default). Set `FAKE_EVAL_SERVICE=1` to use the backend's mock metric preview
+response instead.
+
 ## Tests
 
 To run the tests, use the following command:

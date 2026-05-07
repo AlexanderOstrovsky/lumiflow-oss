@@ -17,7 +17,7 @@ import {
 } from "@/types";
 
 import { withPGClient } from "@/server/persistence";
-import { CONFIG, isDev } from "@/serverInitSetup/config";
+import { CONFIG } from "@/serverInitSetup/config";
 
 import { AuthorizationError, AuthorizationRequirement } from "@/lib/authorization";
 import { RouteGroup } from "@/lib/routeGroup";
@@ -182,9 +182,9 @@ previewRecipe.put(
 
     const nowTimestamp = new Date().toISOString();
 
-    /*** Mock response if no eval service ***/
+    /*** Mock response if explicitly requested ***/
 
-    if (isDev && !CONFIG.EVAL_HOST) {
+    if (CONFIG.FAKE_EVAL_SERVICE) {
       const metricDefinitionID = randomUUID();
       const generationID = randomUUID();
       const name = request.metricName ?? "Letter A present Recipe";

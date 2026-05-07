@@ -40,11 +40,11 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@vitejs/plugin-react": "^5.1.0",
-    "@vitest/browser": "^4.0.3",
-    "@vitest/browser-playwright": "^4.0.3",
+    "@vitest/browser": "^4.0.15",
+    "@vitest/browser-playwright": "^4.0.15",
     "playwright": "^1.57.0",
     "typescript": "^5.5.4",
-    "vitest": "^4.0.3",
+    "vitest": "^4.0.15",
     "vitest-browser-react": "^2.0.0"
   }
 }

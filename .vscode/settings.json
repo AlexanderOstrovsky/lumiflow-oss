@@ -1,4 +1,7 @@
 {
+    "biome.lsp.bin": {
+        "linux-arm64": "./frontend/node_modules/@biomejs/biome/bin/biome"
+    },
     "python.defaultInterpreterPath": "${workspaceFolder:inference}/.venv/bin/python3",
     "python.terminal.activateEnvironment": false,
     "python.testing.pytestArgs": [
@@ -7,6 +10,9 @@
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
     "eslint.enable": false,
+    "[jsonc]": {
+        "editor.defaultFormatter": "biomejs.biome"
+    },
     "terminal.integrated.defaultProfile.osx": "zsh",
     "terminal.integrated.profiles.osx": {
         "zsh": {

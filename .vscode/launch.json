@@ -4,10 +4,10 @@
         {
             "name": "All",
             "configurations": [
-                "Frontend With Chrome",
                 "Backend",
                 "Job-service",
-                "Eval-service"
+                "Eval-service",
+                "Frontend With Chrome"
             ]
         }
     ],

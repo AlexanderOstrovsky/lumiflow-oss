@@ -22,7 +22,8 @@
                 "PYTHONPATH": "${workspaceFolder:inference}",
                 "DEV": "1"
             },
-            "justMyCode": true
+            "justMyCode": true,
+            "cwd": "${workspaceFolder:inference}"
         }
     ]
 }
